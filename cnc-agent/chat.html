@@ -3,33 +3,71 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CNC Agent · 加工助手</title>
 <style>
-:root{--bg:#f3f6f9;--ink:#18293c;--muted:#66788a;--line:#dce5ee;--brand:#00796e;--brand-2:#008879;--brand-soft:#e7f6f3;--header:#10263b;--shell:920px}
+:root{--bg:#f4f7fa;--ink:#18293c;--muted:#687a8c;--line:#dfe7ef;--line-soft:#edf2f6;--brand:#00796e;--brand-2:#008879;--brand-soft:#e8f7f4;--header:#10263b;--shadow:0 14px 40px -24px #10263b66}
 *{box-sizing:border-box}
-body{margin:0;height:100dvh;display:flex;flex-direction:column;background:radial-gradient(1100px 480px at 50% -12%,#e2f3ef 0%,transparent 62%),var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
-button,label{cursor:pointer;font:inherit;font-size:14px;color:#28425b;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s}
-button:hover,label:hover{background:#f0faf8;border-color:#b9ded8}
-button:disabled{opacity:.55;cursor:not-allowed}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+button{cursor:pointer;color:#28425b;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px;transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s}
+button:hover{background:#f0faf8;border-color:#b9ded8}
+button:disabled{opacity:.5;cursor:not-allowed}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px}
-header,nav{display:flex;align-items:center;gap:10px}
-header{flex-wrap:wrap;min-height:60px;padding:10px max(24px,calc((100% - var(--shell))/2));background:var(--header);color:#fff;box-shadow:0 1px 0 #ffffff14}
-header strong{display:inline-flex;align-items:center;gap:9px;font-size:18px;letter-spacing:.2px}
-header strong::before{content:"";width:24px;height:24px;border-radius:7px;background:linear-gradient(145deg,#22c7b6,#008879 65%,#00635b);box-shadow:inset 0 0 0 1px #ffffff33}
-#statusText{font-size:12px;line-height:1.3;color:#a9e7dc;background:#ffffff0f;border:1px solid #ffffff24;border-radius:999px;padding:4px 10px;margin-right:auto;white-space:nowrap}
-#picker{width:auto;min-width:170px;max-width:230px;height:36px;padding:0 10px;font-size:13px;color:#edf6fc;background:#1a3754;border:1px solid #ffffff2b;border-radius:9px;color-scheme:dark}
+.app{display:flex;height:100dvh;min-height:0}
+.sidebar{width:268px;flex:0 0 268px;display:flex;flex-direction:column;background:linear-gradient(180deg,#10263b 0%,#0d2235 100%);color:#eaf4fb;min-height:0;z-index:20}
+.brand{display:flex;align-items:center;gap:11px;padding:20px 18px 16px;flex:0 0 auto}
+.brand-mark{width:34px;height:34px;flex:0 0 auto;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(150deg,#22c7b6,#008879 62%,#00635b);box-shadow:inset 0 0 0 1px #ffffff33,0 6px 16px -8px #000}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:.2px;line-height:1.25}
+.brand-sub{display:block;font-size:11px;color:#8fb2c6;letter-spacing:.4px;margin-top:2px}
+.new-chat{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 14px 14px;height:40px;border:1px solid #ffffff26;border-radius:11px;background:#ffffff12;color:#fff;font-size:13.5px;font-weight:600;flex:0 0 auto}
+.new-chat:hover{background:#ffffff1f;border-color:#ffffff40}
+.side-label{padding:4px 18px 8px;font-size:11px;color:#7f9db2;letter-spacing:.6px;flex:0 0 auto}
+.conv-list{flex:1;min-height:0;overflow:auto;padding:0 10px 8px;display:flex;flex-direction:column;gap:2px}
+.conv-empty{margin:12px 8px;padding:12px;border:1px dashed #ffffff1f;border-radius:10px;color:#7996aa;font-size:12px;line-height:1.5}
+.conv-item{position:relative;display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:9px;color:#c9dbe8;min-width:0}
+.conv-item:hover{background:#ffffff10;color:#fff}
+.conv-item.active{background:#ffffff18;color:#fff;box-shadow:inset 0 0 0 1px #ffffff1c}
+.conv-open{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;border:none;background:transparent;padding:0;color:inherit;text-align:left;border-radius:0}
+.conv-open:hover{background:transparent;border-color:transparent}
+.conv-title{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.conv-meta{font-size:11px;color:#7e9bb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-del{flex:0 0 auto;width:24px;height:24px;padding:0;border:none;border-radius:6px;background:transparent;color:#7e9bb0;font-size:15px;line-height:1;opacity:0}
+.conv-item:hover .conv-del,.conv-item.active .conv-del,.conv-del:focus-visible{opacity:1}
+.conv-del:hover{background:#ffffff1a;color:#ffb4aa;border-color:transparent}
+.side-foot{flex:0 0 auto;padding:12px 12px 14px;border-top:1px solid #ffffff14;display:flex;flex-direction:column;gap:9px}
+.side-field{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.side-field label{font-size:11px;color:#7f9db2;letter-spacing:.3px;flex:0 0 auto}
+#picker{flex:1;min-width:0;height:32px;padding:0 8px;font-size:12.5px;color:#eaf4fb;background:#16334d;border:1px solid #ffffff26;border-radius:8px;color-scheme:dark}
 #picker option{color:#18293c;background:#fff}
-header button{height:36px;padding:0 14px;font-size:13px;white-space:nowrap;color:#eaf4fb;background:#ffffff12;border-color:#ffffff2b}
-header button:hover{background:#ffffff22;border-color:#ffffff4d}
-main{flex:1;min-height:0;width:min(var(--shell),calc(100% - 48px));margin:0 auto;padding:24px 0;overflow:auto;display:flex;flex-direction:column}
-#intro{width:min(680px,100%);margin:auto;text-align:center;padding:40px 36px 34px;background:#ffffffd9;border:1px solid #e3ebf2;border-radius:22px;box-shadow:0 24px 60px -32px #10263b40}
+.side-status{font-size:11px;color:#8fb2c6;display:flex;align-items:center;gap:6px;min-height:16px}
+.side-status::before{content:"";width:6px;height:6px;border-radius:50%;background:#36c99b;flex:0 0 auto}
+.side-status.unconfigured::before{background:#e6a23c}
+.side-status.failed::before{background:#e06c60}
+.side-actions{display:flex;gap:8px}
+.side-actions button{flex:1;height:34px;padding:0 10px;border-radius:9px;border:1px solid #ffffff26;background:#ffffff0f;color:#eaf4fb;font-size:12.5px}
+.side-actions button:hover{background:#ffffff1e;border-color:#ffffff40}
+.workspace{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.topbar{flex:0 0 auto;min-height:58px;display:flex;align-items:center;gap:12px;padding:10px 24px;background:#ffffffeb;border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.menu-btn{display:none;width:36px;height:36px;padding:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:18px;line-height:1;align-items:center;justify-content:center}
+.menu-btn:hover{background:#f5f9fc;border-color:#c8d7e4}
+.topbar-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#chatTitle{margin:0;font-size:15.5px;font-weight:700;line-height:1.35;color:var(--header);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatMeta{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:22px 24px 12px}
+.messages{width:min(820px,100%);margin:0 auto;display:flex;flex-direction:column}
+#intro{width:min(680px,100%);margin:auto;text-align:center;padding:42px 38px 36px;background:#ffffffe6;border:1px solid #e3ebf2;border-radius:24px;box-shadow:0 24px 60px -32px #10263b40}
 #intro svg{width:56px;height:56px;padding:14px;box-sizing:content-box;color:var(--brand-2);background:linear-gradient(160deg,#f0fcf9,#dcf3ef);border:1px solid #c9ebe4;border-radius:18px}
-#intro h1{font-size:clamp(22px,3.2vw,28px);line-height:1.35;margin:14px 0 8px;letter-spacing:-.2px;color:var(--header)}
+#intro h1{font-size:clamp(22px,3.2vw,28px);line-height:1.35;margin:14px 0 8px;letter-spacing:-.2px;color:var(--header);font-weight:700}
 #intro p{margin:0 0 20px;color:var(--muted);font-size:14px}
-#intro button{margin:4px 3px;padding:10px 15px;font-size:13.5px;border-radius:11px;background:#fff;border-color:#d7e2ec;box-shadow:0 1px 2px #10263b0d}
+#intro button{margin:4px 3px;padding:10px 15px;font-size:13.5px;border-radius:11px;border:1px solid #d7e2ec;background:#fff;color:#28425b;box-shadow:0 1px 2px #10263b0d}
 #intro button:hover{background:var(--brand-soft);border-color:#8fd4c9;color:#005e56;transform:translateY(-1px)}
-article{white-space:pre-wrap;overflow-wrap:anywhere;width:fit-content;max-width:min(760px,92%);background:#fff;border:1px solid var(--line);border-radius:6px 18px 18px 18px;padding:14px 18px;margin:0 0 14px;box-shadow:0 4px 16px -10px #10263b30;font-size:15px;line-height:1.75}
+article{white-space:pre-wrap;overflow-wrap:anywhere;width:fit-content;max-width:min(760px,94%);background:#fff;border:1px solid var(--line);border-radius:6px 18px 18px 18px;padding:14px 18px;margin:0 0 14px;box-shadow:0 4px 16px -10px #10263b30;font-size:15px;line-height:1.75}
 article.user{margin-left:auto;background:#def4ee;border-color:#c7e9e0;border-radius:18px 6px 18px 18px}
+article.error{background:#fff8f7;border-color:#f3d8d4;color:#98392f}
+article.pending{color:var(--muted)}
 article:last-child{margin-bottom:0}
-article.md{white-space:normal;width:min(780px,94%);max-width:100%;align-self:flex-start}
+.msg-file{display:flex;align-items:center;gap:9px;padding:8px 11px;margin-bottom:9px;background:#ffffffc4;border:1px solid #b9e3d9;border-radius:10px;max-width:100%}
+.msg-file svg{width:18px;height:18px;flex:0 0 auto;color:var(--brand-2)}
+.msg-file-name{font-size:13px;font-weight:600;color:#134b45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+article.md{white-space:normal;width:min(780px,100%);max-width:100%;align-self:flex-start}
 article.md>:first-child{margin-top:0}
 article.md>:last-child{margin-bottom:0}
 article.md h1{font-size:20px;line-height:1.4;margin:0 0 12px;color:var(--header);font-weight:700}
@@ -56,19 +94,24 @@ article.md th,article.md td{padding:8px 11px;border-bottom:1px solid #edf2f7;tex
 article.md th{background:#f5f9fc;color:#334e66;font-weight:600;white-space:nowrap}
 article.md tbody tr:last-child td{border-bottom:none}
 article.md tbody tr:nth-child(even){background:#fbfdfe}
-footer{flex:0 0 auto;width:min(var(--shell),calc(100% - 48px));margin:0 auto;padding:6px 0 12px}
-footer form{padding:12px 14px 10px;background:#fff;border:1px solid #c8d5e1;border-radius:18px;box-shadow:0 14px 40px -24px #10263b66;transition:border-color .15s,box-shadow .15s}
-footer form:focus-within{border-color:var(--brand-2);box-shadow:0 0 0 3px #0088791f,0 14px 40px -24px #10263b66}
-footer textarea{display:block;width:100%;height:60px;min-height:60px;max-height:180px;resize:none;border:none;outline:none;background:transparent;color:var(--ink);font:inherit;line-height:1.65;padding:2px 4px}
-footer textarea::placeholder{color:#93a4b4}
-footer form nav{display:flex;align-items:center;gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid #eef2f6}
-footer form nav span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#8b9aa9;text-align:left}
+footer{flex:0 0 auto;width:min(820px,calc(100% - 48px));margin:0 auto;padding:4px 0 12px}
+.composer{padding:12px 14px 10px;background:#fff;border:1px solid #c8d5e1;border-radius:18px;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+.composer:focus-within{border-color:var(--brand-2);box-shadow:0 0 0 3px #0088791f,0 14px 40px -24px #10263b66}
+.composer textarea{display:block;width:100%;height:60px;min-height:60px;max-height:180px;resize:none;border:none;outline:none;background:transparent;color:var(--ink);font:inherit;line-height:1.65;padding:2px 4px}
+.composer textarea::placeholder{color:#93a4b4}
+.composer-bar{display:flex;align-items:center;gap:8px;margin-top:6px;padding-top:10px;border-top:1px solid var(--line-soft)}
 #pickStep{height:36px;padding:0 13px;border-radius:10px;border:1px dashed #93d2c8;background:#f1fbf9;color:#006f65;font-weight:600;font-size:13px;white-space:nowrap}
 #pickStep:hover{background:#e2f6f2;border-color:#6cc3b6}
-#removeFile{height:36px;padding:0 12px;font-size:13px;color:#b33;border-color:#f0d4d4;background:#fff;white-space:nowrap}
+.file-chip{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:5px 8px 5px 10px;background:var(--brand-soft);border:1px solid #bfe6de;border-radius:9px}
+.file-chip[hidden],.composer-hint[hidden]{display:none}
+.file-chip svg{width:16px;height:16px;flex:0 0 auto;color:var(--brand-2)}
+.file-chip-name{flex:1;min-width:0;font-size:12.5px;color:#14524c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-chip button{height:26px;padding:0 8px;border-radius:7px;border:1px solid #c7dde7;background:#fff;color:#b33;font-size:12px}
+.composer-hint{flex:1;min-width:0;text-align:left;font-size:12px;color:#8b9aa9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #send{height:36px;padding:0 20px;border:none;border-radius:10px;background:var(--brand);color:#fff;font-weight:600;font-size:14px;white-space:nowrap;box-shadow:0 4px 12px -6px #00796eaa}
 #send:hover{background:#006b61;border-color:transparent}
-footer aside{text-align:center;font-size:12px;line-height:1.5;color:#8797a7;padding:8px 4px 0}
+.disclaimer{text-align:center;font-size:11.5px;line-height:1.5;color:#8797a7;padding:8px 4px 0}
+.scrim{display:none;position:fixed;inset:0;background:#07131fb3;z-index:15;backdrop-filter:blur(2px)}
 dialog{width:min(520px,94vw);max-height:90dvh;overflow:auto;border:none;border-radius:20px;padding:24px 26px;color:var(--ink);background:#fff;box-shadow:0 30px 80px -24px #06131f99}
 dialog::backdrop{background:#0b1c2ea8;backdrop-filter:blur(3px)}
 dialog nav{display:flex;align-items:center;gap:8px}
@@ -96,33 +139,50 @@ dialog nav:last-child{margin-top:14px}
 #promptText{display:block;width:100%;height:42vh;min-height:220px;border:1px solid #ccd7df;border-radius:12px;padding:14px;resize:vertical;outline-color:var(--brand);font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace;color:var(--ink);background:#fbfdfe}
 #promptText:focus{outline:none;border-color:var(--brand-2);box-shadow:0 0 0 3px #0088791a}
 #promptStatus{min-height:1.5em;margin:6px 0 0!important;color:var(--brand)!important}
-@media (max-width:720px){
-header{gap:8px;padding:10px 14px}
-header strong{font-size:17px}
-#statusText{order:10;flex-basis:100%;margin:0;background:none;border:none;padding:0;color:#8fd9ce}
-#picker{flex:1;min-width:0;max-width:none}
-main,footer{width:calc(100% - 28px)}
-main{padding:16px 0}
-#intro{padding:28px 18px 24px;border-radius:18px}
+@media (max-width:860px){
+.sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);transition:transform .2s ease;box-shadow:20px 0 50px -30px #000}
+body.sidebar-open .sidebar{transform:none}
+body.sidebar-open .scrim{display:block}
+.menu-btn{display:flex}
+.topbar{padding:10px 14px;gap:10px}
+main{padding:16px 12px 8px}
+footer{width:calc(100% - 24px);padding-bottom:8px}
+#intro{padding:30px 20px 26px;border-radius:18px}
 #intro svg{width:46px;height:46px;padding:12px}
-footer form{padding:10px 12px 8px}
 dialog{padding:20px 18px;border-radius:16px}
 }
 </style>
-<header><strong>CNC Agent</strong><small id="statusText">读取配置中…</small><select id="picker" aria-label="当前模型" disabled><option>正在加载模型…</option></select><button id="prefs">设置</button><button id="resetChat">＋ 新对话</button></header>
-<main id="log" aria-live="polite"><section id="intro">
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+<div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5V16l9 5 9-5V7.5M12 12v9"/></svg></div><div><span class="brand-name">CNC Agent</span><span class="brand-sub">智能加工助手</span></div></div>
+<button class="new-chat" id="newChat" type="button">＋ 新对话</button>
+<div class="side-label">历史对话</div>
+<div class="conv-list" id="convList"></div>
+<div class="side-foot">
+<div class="side-field"><label for="picker">当前模型</label><select id="picker" aria-label="当前模型" disabled><option>正在加载模型…</option></select></div>
+<div class="side-status" id="statusText">读取配置中…</div>
+<div class="side-actions"><button id="prefs" type="button">模型设置</button><button id="openPromptsSide" type="button">提示词</button></div>
+</div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="workspace">
+<header class="topbar"><button class="menu-btn" id="menuBtn" type="button" aria-label="打开对话列表">☰</button><div class="topbar-info"><h1 id="chatTitle">新对话</h1><span id="chatMeta">选择示例问题或直接输入</span></div></header>
+<main id="log"><section id="intro">
 <svg width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path fill="#dcf3ef" d="M5 20 36 4 67 20 36 37Z"/><path d="M5 20V51L36 68 67 51V20M36 37V68M5 35 36 52 67 35"/><ellipse cx="36" cy="20" rx="12" ry="6" fill="white"/></svg>
 <h1>今天要分析什么零件？</h1>
 <p>直接提问，或选择 STEP 模型，让加工助手分析几何特征。</p>
 <button>分析零件结构和外形尺寸</button><button>识别孔和主要加工面</button><button>建议初步加工顺序</button>
-</section></main>
-<footer><form><textarea rows="3" maxlength="5000" placeholder="输入问题，按 Enter 发送，Shift + Enter 换行" aria-label="问题"></textarea>
-<nav><button type="button" id="pickStep">＋ STEP</button><input hidden type="file" id="stepInput" accept=".step,.stp"><span>可选 · 最大 32 MiB</span><button type="button" id="removeFile" hidden>移除</button><button id="send">发送 ↑</button></nav></form>
-<aside>对话和模型分析结果会发送至配置的模型服务。页面保留最近 6 轮上下文，刷新清空对话。</aside></footer>
+</section><div class="messages" id="messages"></div></main>
+<footer><div class="composer"><textarea rows="3" maxlength="5000" placeholder="输入问题，按 Enter 发送，Shift + Enter 换行" aria-label="问题"></textarea>
+<div class="composer-bar"><button type="button" id="pickStep">＋ STEP</button><input hidden type="file" id="stepInput" accept=".step,.stp"><div class="file-chip" id="fileChip" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg><span class="file-chip-name" id="fileName"></span><button type="button" id="removeFile">移除</button></div><span class="composer-hint" id="fileHint">可选 · 最大 32 MiB</span><button id="send" type="button">发送 ↑</button></div></div>
+<p class="disclaimer">对话和模型分析结果会发送至配置的模型服务。对话记录保存在本机浏览器，每次请求保留最近 6 轮上下文。</p></footer>
+</div>
+</div>
 <dialog id="panel">
-<nav><h2>模型设置</h2><button id="openPrompts">提示词管理</button><button id="closePanel">关闭</button></nav>
+<nav><h2>模型设置</h2><button id="openPrompts" type="button">提示词管理</button><button id="closePanel" type="button">关闭</button></nav>
 <p>支持 OpenAI 兼容的 Chat Completions 服务。分析 STEP 需模型支持工具调用。</p>
-<nav><select id="list" aria-label="编辑模型"></select><button id="add">＋ 添加模型</button></nav>
+<nav><select id="list" aria-label="编辑模型"></select><button id="add" type="button">＋ 添加模型</button></nav>
 <form id="editor">
 <label>显示名称<input id="alias" required maxlength="60" placeholder="例如  工艺助手"></label>
 <label>模型 ID<input id="model" required placeholder="服务商提供的模型名称"></label>
@@ -134,7 +194,7 @@ dialog{padding:20px 18px;border-radius:16px}
 <nav><button type="button" id="del">删除</button><button id="save">保存并使用</button></nav>
 </form></dialog>
 <dialog id="promptPanel" aria-labelledby="promptTitle">
-<nav><h2 id="promptTitle">提示词管理</h2><button id="backPrompt">返回设置</button></nav>
+<nav><h2 id="promptTitle">提示词管理</h2><button id="backPrompt" type="button">返回设置</button></nav>
 <p>每种场景独立保存，所有模型共用。下次请求生效，已有对话记录仍会保留。</p>
 <select id="scene" aria-label="使用场景">
 <option value="system">普通对话 · 未上传文件</option>
@@ -143,140 +203,150 @@ dialog{padding:20px 18px;border-radius:16px}
 <p id="promptHint"></p>
 <textarea id="promptText" aria-label="系统提示词" maxlength="24000" spellcheck="false"></textarea>
 <p id="promptStatus" role="status"></p>
-<nav><button id="resetPrompt">恢复默认</button><button id="savePrompt">保存当前提示词</button></nav>
+<nav><button id="resetPrompt" type="button">恢复默认</button><button id="savePrompt" type="button">保存当前提示词</button></nav>
 </dialog>
 <script>
-const $=s=>document.querySelector(s), form=$('form'), file=$('#pickStep'), box=$('textarea'), log=$('main'), send=$('#send')
-let historyList=[]
-const promptPanel=$('#promptPanel'),scene=$('#scene'),draft=$('#promptText'),notice=$('#promptStatus')
-let prompts, current='system'
-function showPrompt(name){
- current=scene.value=name
- draft.value=prompts[name]
- $('#promptHint').textContent='默认文件 prompts/'+name+'.md · 自定义内容仅保存在本机，请勿填写密钥。'
- notice.textContent=''
+const $=s=>document.querySelector(s)
+const els={log:$('#log'),intro:$('#intro'),messages:$('#messages'),box:$('.composer textarea'),send:$('#send'),pickStep:$('#pickStep'),stepInput:$('#stepInput'),fileChip:$('#fileChip'),fileName:$('#fileName'),fileHint:$('#fileHint'),removeFile:$('#removeFile'),picker:$('#picker'),prefs:$('#prefs'),promptsSide:$('#openPromptsSide'),status:$('#statusText'),convList:$('#convList'),chatTitle:$('#chatTitle'),chatMeta:$('#chatMeta'),newChat:$('#newChat'),menuBtn:$('#menuBtn'),scrim:$('#scrim'),panel:$('#panel'),promptPanel:$('#promptPanel'),scene:$('#scene'),draft:$('#promptText'),notice:$('#promptStatus'),list:$('#list'),editor:$('#editor')}
+const STORE_KEY='cnc-agent.conversations.v1'
+const FILE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>'
+let store={activeId:null,conversations:[]}
+let db=null,pendingFile=null,busy=false,uploading=false
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function newConversation(){const now=Date.now();return{id:uid(),title:'新对话',messages:[],file:null,createdAt:now,updatedAt:now}}
+function normalizeConversation(c){
+ if(!c||typeof c!=='object'||typeof c.id!=='string'||!Array.isArray(c.messages))return null
+ const messages=c.messages.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').map(m=>({role:m.role,content:m.content,ts:Number(m.ts)||Date.now(),...(m.file&&m.file.token&&m.file.name?{file:{token:m.file.token,name:m.file.name}}:{}),...(m.error?{error:true}:{})}))
+ return{id:c.id,title:typeof c.title==='string'&&c.title.trim()?c.title:'新对话',messages,file:c.file&&c.file.token&&c.file.name?{token:c.file.token,name:c.file.name}:null,createdAt:Number(c.createdAt)||Date.now(),updatedAt:Number(c.updatedAt)||Number(c.createdAt)||Date.now()}
 }
-function discardDraft(){
- return draft.value===prompts[current]||confirm('放弃当前未保存的提示词修改？')
-}
-$('#openPrompts').onclick=async()=>{
+function saveStore(){try{localStorage.setItem(STORE_KEY,JSON.stringify(store))}catch(e){console.warn('保存对话记录失败',e)}}
+function loadStore(){
  try{
-  const r=await fetch('/prompts')
-  if(!r.ok)throw Error(await r.text())
-  prompts=await r.json()
-  showPrompt(current)
-  promptPanel.showModal()
- }catch(e){$('#err').textContent=e.message}
+  const data=JSON.parse(localStorage.getItem(STORE_KEY)||'null')
+  if(data&&Array.isArray(data.conversations)){
+   const items=data.conversations.map(normalizeConversation).filter(Boolean)
+   store={activeId:typeof data.activeId==='string'?data.activeId:null,conversations:items}
+  }
+ }catch(e){store={activeId:null,conversations:[]}}
+ if(!store.conversations.length){const c=newConversation();store.conversations.push(c);store.activeId=c.id}
+ if(!store.conversations.some(c=>c.id===store.activeId))store.activeId=store.conversations[0].id
 }
-scene.onchange=()=>{if(discardDraft())showPrompt(scene.value);else scene.value=current}
-$('#backPrompt').onclick=()=>{if(discardDraft())promptPanel.close()}
-promptPanel.oncancel=e=>{if(scene.disabled||!discardDraft())e.preventDefault()}
-draft.oninput=()=>notice.textContent='尚未保存'
-async function writePrompt(action){
- if(action==='reset'&&!confirm('清除此场景的本地修改并恢复默认提示词？'))return
- const controls=promptPanel.querySelectorAll('button,select,textarea')
- controls.forEach(el=>el.disabled=true)
- try{
-  const r=await fetch('/prompts',{method:'POST',body:JSON.stringify({name:current,action,text:draft.value})})
-  const text=await r.text()
-  if(!r.ok)throw Error(text)
-  prompts[current]=draft.value=text
-  notice.textContent=action==='save'?'已保存，下次请求生效。':'已恢复默认提示词。'
- }catch(e){notice.textContent=e.message}
- finally{controls.forEach(el=>el.disabled=false)}
+function activeConv(){return store.conversations.find(c=>c.id===store.activeId)||store.conversations[0]}
+function convTitle(c){return c&&c.title&&c.title!=='新对话'?c.title:'新对话'}
+function deriveTitle(conv){
+ if(!conv||conv.title!=='新对话')return
+ const first=conv.messages.find(m=>m.role==='user')
+ if(!first)return
+ let text=(first.content||'').replace(/\s+/g,' ').trim()
+ if(first.file)text=first.file.name+(text?' · '+text:'')
+ text=text||'新对话'
+ conv.title=text.length>30?text.slice(0,30)+'…':text
 }
-$('#savePrompt').onclick=()=>writePrompt('save')
-$('#resetPrompt').onclick=()=>writePrompt('reset')
-const panel=$('#panel'),picker=$('#picker'),list=$('#list'),editor=$('#editor')
-let db
-async function loadModels(){
- db=await (await fetch('/models')).json()
- if(!Object.hasOwn(db.items,db.active))throw Error('当前模型不存在')
- for(const el of [list,picker]){
-  el.replaceChildren(...Object.entries(db.items).map(([id,p])=>new Option(p.name?.trim()||p.model?.trim()||'未命名模型',id)))
-  el.value=db.active
+function fmtTime(ts){
+ const d=new Date(ts||Date.now()),now=new Date()
+ if(d.toDateString()===now.toDateString())return d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})
+ return d.toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit'})
+}
+function convListMeta(c){
+ const count=c.messages.filter(m=>!m.error).length
+ const time=fmtTime(c.updatedAt||c.createdAt)
+ return count?count+' 条消息 · '+time:time
+}
+function releaseToken(token){if(!token)return;fetch('/release-step',{method:'POST',headers:{'X-Step-Token':token},keepalive:true}).catch(()=>{})}
+function convTokens(c){
+ const set=new Set()
+ if(c.file&&c.file.token)set.add(c.file.token)
+ for(const m of c.messages)if(m.file&&m.file.token)set.add(m.file.token)
+ return [...set]
+}
+function closeSidebar(){document.body.classList.remove('sidebar-open')}
+function renderComposerFile(){
+ if(pendingFile){els.fileChip.hidden=false;els.fileName.textContent=pendingFile.name;els.fileHint.hidden=true}
+ else{els.fileChip.hidden=true;els.fileName.textContent='';els.fileHint.hidden=false}
+}
+function clearPending(release=true){if(pendingFile&&release)releaseToken(pendingFile.token);pendingFile=null;renderComposerFile()}
+function syncControls(){
+ const locked=busy||uploading
+ els.send.disabled=locked||!db
+ els.picker.disabled=locked||!db
+ els.prefs.disabled=locked||!db
+ els.promptsSide.disabled=locked||!db
+ els.pickStep.disabled=locked||!db
+ els.removeFile.disabled=locked
+}
+function fileCard(name){
+ const card=document.createElement('div');card.className='msg-file';card.innerHTML=FILE_ICON
+ const label=document.createElement('span');label.className='msg-file-name';label.textContent=name
+ card.append(label);return card
+}
+function renderMessage(msg){
+ const el=document.createElement('article')
+ const classes=[msg.role]
+ if(msg.role==='assistant'&&!msg.error)classes.push('md')
+ if(msg.error)classes.push('error')
+ el.className=classes.join(' ')
+ if(msg.role==='user'){
+  if(msg.file){el.append(fileCard(msg.file.name));if(msg.content){const text=document.createElement('div');text.textContent=msg.content;el.append(text)}}
+  else el.textContent=msg.content
+ }else if(msg.error)el.textContent=msg.content
+ else el.innerHTML=mdRender(msg.content)
+ return el
+}
+function renderConversationList(){
+ els.convList.replaceChildren()
+ const items=[...store.conversations].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))
+ if(!items.length){const empty=document.createElement('div');empty.className='conv-empty';empty.textContent='还没有历史对话';els.convList.append(empty);return}
+ for(const c of items){
+  const row=document.createElement('div');row.className='conv-item'+(c.id===store.activeId?' active':'')
+  const open=document.createElement('button');open.type='button';open.className='conv-open'
+  const title=document.createElement('span');title.className='conv-title';title.textContent=convTitle(c)
+  const meta=document.createElement('span');meta.className='conv-meta';meta.textContent=convListMeta(c)
+  open.append(title,meta);open.onclick=()=>selectConversation(c.id)
+  const del=document.createElement('button');del.type='button';del.className='conv-del';del.textContent='×';del.title='删除对话';del.setAttribute('aria-label','删除对话 '+convTitle(c))
+  del.onclick=e=>{e.stopPropagation();deleteConversation(c.id)}
+  row.append(open,del);els.convList.append(row)
  }
- const p=db.items[db.active]
- $('#statusText').textContent=p.configured?'已配置密钥':p.url===db.items.default.url?(db.items.default.configured?'使用默认密钥':'未配置密钥'):'本地服务'
 }
-function edit(id){
- const fixed=id==='default', p=db.items[id]||db.items.default
- list.value=id
- $('#alias').value=id?p.name:''
- for(const field of ['model','url','temperature','rounds'])$('#'+field).value=p[field]
- $('#key').value=''
- $('#key').placeholder=id&&p.configured?'已设置，留空保留原密钥':'输入服务商密钥'
- editor.querySelectorAll('input').forEach(i=>i.disabled=fixed)
- $('#del').hidden=!id||fixed
- $('#save').textContent=fixed?'使用默认模型':'保存并使用'
- $('#hint').textContent=fixed?'默认配置来自 .env。点击添加模型可创建自定义配置。':'同默认地址可留空复用默认密钥。更换远程地址请重新填写。自定义密钥以明文保存在本机 .env.keys.json，已排除 Git 跟踪。'
- $('#err').textContent=''
+function renderActive(){
+ const conv=activeConv()
+ if(!conv)return
+ els.messages.replaceChildren()
+ const hasMessages=conv.messages.length>0
+ els.intro.hidden=hasMessages
+ if(hasMessages)for(const msg of conv.messages)els.messages.append(renderMessage(msg))
+ els.chatTitle.textContent=convTitle(conv)
+ els.chatMeta.textContent=hasMessages?conv.messages.filter(m=>!m.error).length+' 条消息':'选择示例问题或直接输入'
+ renderConversationList()
+ els.log.scrollTop=els.log.scrollHeight
 }
-async function change(req){
- send.disabled=picker.disabled=$('#save').disabled=true
- try{
-  const r=await fetch('/models',{method:'POST',body:JSON.stringify(req)})
-  if(!r.ok)throw Error(await r.text())
-  await loadModels()
-  historyList=[]
-  panel.close()
-  if(log.querySelector('article'))bubble('已切换到 '+db.items[db.active].name+'，后续请求不携带之前的对话。','assistant')
- }catch(e){picker.value=db.active;if(panel.open)$('#err').textContent=e.message;else alert(e.message)}
- finally{send.disabled=picker.disabled=$('#save').disabled=false}
+function clearComposerDraft(){els.box.value=''}
+function selectConversation(id){
+ const cur=activeConv()
+ if(cur&&cur.id===id){closeSidebar();els.box.focus();return}
+ if(cur&&!cur.messages.length){store.conversations=store.conversations.filter(c=>c.id!==cur.id)}
+ clearPending();clearComposerDraft()
+ store.activeId=id;saveStore();renderActive();closeSidebar();els.box.focus()
 }
-$('#prefs').onclick=()=>{edit(db.active);panel.showModal()}
-$('#closePanel').onclick=()=>panel.close()
-panel.onclose=()=>$('#key').value=''
-$('#add').onclick=()=>{edit('');$('#alias').focus()}
-list.onchange=()=>edit(list.value)
-picker.onchange=()=>change({action:'select',id:picker.value})
-$('#del').onclick=()=>{if(confirm('删除此模型及其保存的密钥？'))change({action:'delete',id:list.value})}
-editor.onsubmit=e=>{
- e.preventDefault()
- const req={id:list.value,action:list.value==='default'?'select':'save',name:$('#alias').value}
- for(const k of ['model','url','temperature','rounds','key'])req[k]=$('#'+k).value
- change(req)
+function deleteConversation(id){
+ const conv=store.conversations.find(c=>c.id===id)
+ if(!conv)return
+ if(busy&&id===store.activeId)return
+ if(!confirm('删除对话「'+convTitle(conv)+'」？删除后无法恢复。'))return
+ for(const token of convTokens(conv))releaseToken(token)
+ store.conversations=store.conversations.filter(c=>c.id!==id)
+ if(!store.conversations.length)store.conversations.push(newConversation())
+ if(store.activeId===id){clearPending();clearComposerDraft();store.activeId=[...store.conversations].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0].id}
+ saveStore();renderActive()
 }
-file.disabled=send.disabled=$('#prefs').disabled=true
-loadModels().then(()=>file.disabled=picker.disabled=send.disabled=$('#prefs').disabled=false).catch(()=>{
- picker.replaceChildren(new Option('模型加载失败'))
- $('#statusText').textContent='配置读取失败，请检查本地配置文件'
-})
-$('#resetChat').onclick=()=>location.reload()
-document.querySelectorAll('section button').forEach(b=>b.onclick=()=>{box.value=b.textContent;box.focus()})
-let selectedStep=null
-function releaseStep(){
- if(selectedStep)fetch('/release-step',{method:'POST',headers:{'X-Step-Token':selectedStep.token},keepalive:true}).catch(()=>{})
+function newChat(){
+ const cur=activeConv()
+ if(cur&&!cur.messages.length){boxFocus();closeSidebar();return}
+ clearPending();clearComposerDraft()
+ store.conversations=store.conversations.filter(c=>c.messages.length>0||c.id===store.activeId)
+ const c=newConversation();store.conversations.unshift(c);store.activeId=c.id
+ saveStore();renderActive();closeSidebar();boxFocus()
 }
-window.addEventListener('pagehide',e=>{if(!e.persisted)releaseStep()})
-function setStep(f){
- releaseStep()
- selectedStep=f
- $('nav span').textContent=f?.name||'可选 · 最大 32 MiB'
- $('#removeFile').hidden=!f
- historyList=[]
-}
-$('#removeFile').onclick=()=>setStep(null)
-const stepInput=$('#stepInput')
-file.onclick=()=>stepInput.click()
-stepInput.onchange=async()=>{
- const source=stepInput.files[0]
- stepInput.value=''
- if(!source)return
- if(!source.size||source.size>32*1024**2)return alert('请选择不超过 32 MiB 的非空文件。')
- const controls=[file,send,picker,$('#prefs'),$('#removeFile')]
- controls.forEach(el=>el.disabled=true)
- file.textContent='上传中…'
- try{
-  const ext=source.name.slice(source.name.lastIndexOf('.')).toLowerCase()
-  if(!['.step','.stp'].includes(ext))throw Error('请选择 STEP 或 STP 文件。')
-  const r=await fetch('/upload-step',{method:'POST',headers:{'X-Step-Ext':ext},body:source})
-  if(!r.ok)throw Error(await r.text())
-  const {token}=await r.json()
-  setStep({token,name:source.name})
- }catch(e){alert(e.message)}
- finally{file.textContent='＋ STEP';controls.forEach(el=>el.disabled=false)}
-}
+function boxFocus(){els.box.focus()}
 function mdEsc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function mdInline(src){
  const stash=[],hold=html=>'\u0000'+(stash.push(html)-1)+'\u0000'
@@ -391,34 +461,173 @@ function mdRenderBlocks(lines){
  return out
 }
 function mdRender(src){return mdRenderBlocks(String(src).replace(/\r\n?/g,'\n').split('\n'))}
-function bubble(text,role){
- const el=document.createElement('article')
- el.className=role;el.textContent=text;log.append(el);log.scrollTop=log.scrollHeight;return el
+let prompts,promptScene='system'
+function showPrompt(name){
+ promptScene=els.scene.value=name
+ els.draft.value=prompts[name]
+ $('#promptHint').textContent='默认文件 prompts/'+name+'.md · 自定义内容仅保存在本机，请勿填写密钥。'
+ els.notice.textContent=''
 }
-box.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}}
-form.onsubmit=async e=>{
- e.preventDefault()
- const f=selectedStep, content=box.value.trim()||(f?'分析这个零件的结构和加工特征':'')
- if(!content||send.disabled)return
- $('#intro').hidden=true
- send.disabled=picker.disabled=$('#prefs').disabled=file.disabled=$('#removeFile').disabled=true
- box.value=''
- bubble((f?'▣ '+f.name+'\n':'')+content,'user')
- const reply=bubble(f?'正在分析模型…':'正在等待回复…','assistant')
- const messages=[...historyList,{role:'user',content}]
- const headers={"Content-Type":"application/json","X-Profile":db.active}
- if(f)headers["X-Step-Token"]=f.token
+function discardDraft(){return els.draft.value===prompts[promptScene]||confirm('放弃当前未保存的提示词修改？')}
+async function openPromptDialog(){
  try{
- const r=await fetch('/chat',{method:'POST',headers,body:JSON.stringify(messages)})
- const text=await r.text()
- if(r.ok){
-  reply.classList.add('md');reply.innerHTML=mdRender(text)
-  historyList=[...messages,{role:'assistant',content:text.slice(0,3000)}].slice(-12)
- }else{
-  reply.textContent=text
-  if(!box.value)box.value=content
- }
- }catch{reply.textContent='连接中断，请确认启动窗口仍在运行。'}
- finally{send.disabled=picker.disabled=$('#prefs').disabled=file.disabled=$('#removeFile').disabled=false;reply.scrollIntoView({block:'nearest'});box.focus()}
+  const r=await fetch('/prompts')
+  if(!r.ok)throw Error(await r.text())
+  prompts=await r.json()
+  showPrompt(promptScene)
+  els.promptPanel.showModal()
+ }catch(e){alert(e.message)}
 }
+$('#openPrompts').onclick=openPromptDialog
+els.promptsSide.onclick=openPromptDialog
+els.scene.onchange=()=>{if(discardDraft())showPrompt(els.scene.value);else els.scene.value=promptScene}
+$('#backPrompt').onclick=()=>{if(discardDraft())els.promptPanel.close()}
+els.promptPanel.oncancel=e=>{if(els.scene.disabled||!discardDraft())e.preventDefault()}
+els.draft.oninput=()=>els.notice.textContent='尚未保存'
+async function writePrompt(action){
+ if(action==='reset'&&!confirm('清除此场景的本地修改并恢复默认提示词？'))return
+ const controls=els.promptPanel.querySelectorAll('button,select,textarea')
+ controls.forEach(el=>el.disabled=true)
+ try{
+  const r=await fetch('/prompts',{method:'POST',body:JSON.stringify({name:promptScene,action,text:els.draft.value})})
+  const text=await r.text()
+  if(!r.ok)throw Error(text)
+  prompts[promptScene]=els.draft.value=text
+  els.notice.textContent=action==='save'?'已保存，下次请求生效。':'已恢复默认提示词。'
+ }catch(e){els.notice.textContent=e.message}
+ finally{controls.forEach(el=>el.disabled=false)}
+}
+$('#savePrompt').onclick=()=>writePrompt('save')
+$('#resetPrompt').onclick=()=>writePrompt('reset')
+const panel=els.panel,picker=els.picker,list=els.list,editor=els.editor
+async function loadModels(){
+ db=await (await fetch('/models')).json()
+ if(!Object.hasOwn(db.items,db.active))throw Error('当前模型不存在')
+ for(const el of [list,picker]){
+  el.replaceChildren(...Object.entries(db.items).map(([id,p])=>new Option(p.name?.trim()||p.model?.trim()||'未命名模型',id)))
+  el.value=db.active
+ }
+ const p=db.items[db.active]
+ const unconfigured=p.url===db.items.default.url&&!p.configured&&!db.items.default.configured
+ els.status.className='side-status'+(unconfigured?' unconfigured':'')
+ els.status.textContent=p.configured?'已配置密钥':p.url===db.items.default.url?(db.items.default.configured?'使用默认密钥':'未配置密钥'):'本地服务'
+}
+function edit(id){
+ const fixed=id==='default',p=db.items[id]||db.items.default
+ list.value=id
+ $('#alias').value=id?p.name:''
+ for(const field of ['model','url','temperature','rounds'])$('#'+field).value=p[field]
+ $('#key').value=''
+ $('#key').placeholder=id&&p.configured?'已设置，留空保留原密钥':'输入服务商密钥'
+ editor.querySelectorAll('input').forEach(i=>i.disabled=fixed)
+ $('#del').hidden=!id||fixed
+ $('#save').textContent=fixed?'使用默认模型':'保存并使用'
+ $('#hint').textContent=fixed?'默认配置来自 .env。点击添加模型可创建自定义配置。':'同默认地址可留空复用默认密钥。更换远程地址请重新填写。自定义密钥以明文保存在本机 .env.keys.json，已排除 Git 跟踪。'
+ $('#err').textContent=''
+}
+async function change(req){
+ els.send.disabled=picker.disabled=$('#save').disabled=true
+ try{
+  const r=await fetch('/models',{method:'POST',body:JSON.stringify(req)})
+  if(!r.ok)throw Error(await r.text())
+  await loadModels()
+  panel.close()
+ }catch(e){if(db)picker.value=db.active;if(panel.open)$('#err').textContent=e.message;else alert(e.message)}
+ finally{$('#save').disabled=false;syncControls()}
+}
+els.prefs.onclick=()=>{if(!db)return;edit(db.active);panel.showModal()}
+$('#closePanel').onclick=()=>panel.close()
+panel.onclose=()=>$('#key').value=''
+$('#add').onclick=()=>{edit('');$('#alias').focus()}
+list.onchange=()=>edit(list.value)
+picker.onchange=()=>change({action:'select',id:picker.value})
+$('#del').onclick=()=>{if(confirm('删除此模型及其保存的密钥？'))change({action:'delete',id:list.value})}
+editor.onsubmit=e=>{
+ e.preventDefault()
+ const req={id:list.value,action:list.value==='default'?'select':'save',name:$('#alias').value}
+ for(const k of ['model','url','temperature','rounds','key'])req[k]=$('#'+k).value
+ change(req)
+}
+els.menuBtn.onclick=()=>document.body.classList.add('sidebar-open')
+els.scrim.onclick=closeSidebar
+els.newChat.onclick=newChat
+els.pickStep.onclick=()=>{if(!uploading)els.stepInput.click()}
+els.removeFile.onclick=()=>clearPending()
+els.stepInput.onchange=async()=>{
+ const source=els.stepInput.files[0]
+ els.stepInput.value=''
+ if(!source)return
+ if(!source.size||source.size>32*1024**2){alert('请选择不超过 32 MiB 的非空文件。');return}
+ const ext=source.name.slice(source.name.lastIndexOf('.')).toLowerCase()
+ if(!['.step','.stp'].includes(ext)){alert('请选择 STEP 或 STP 文件。');return}
+ uploading=true;els.pickStep.textContent='上传中…';syncControls()
+ try{
+  const r=await fetch('/upload-step',{method:'POST',headers:{'X-Step-Ext':ext},body:source})
+  if(!r.ok)throw Error(await r.text())
+  const {token}=await r.json()
+  if(pendingFile)releaseToken(pendingFile.token)
+  pendingFile={token,name:source.name}
+  renderComposerFile()
+ }catch(e){alert(e.message)}
+ finally{uploading=false;els.pickStep.textContent='＋ STEP';syncControls()}
+}
+function buildRequestMessages(conv){
+ return conv.messages.filter(m=>m.role==='user'||(m.role==='assistant'&&!m.error)).slice(-12).map(m=>({role:m.role,content:m.role==='assistant'?String(m.content).slice(0,3000):String(m.content)}))
+}
+function appendPending(text){
+ const el=document.createElement('article');el.className='assistant pending';el.textContent=text;els.messages.append(el);els.log.scrollTop=els.log.scrollHeight
+}
+els.box.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submitMessage()}}
+els.send.onclick=submitMessage
+document.querySelectorAll('#intro button').forEach(b=>b.onclick=()=>{els.box.value=b.textContent;els.box.focus()})
+async function submitMessage(){
+ if(busy||uploading||!db)return
+ const conv=activeConv()
+ const f=pendingFile
+ const content=els.box.value.trim()||(f?'分析这个零件的结构和加工特征':'')
+ if(!content){els.box.focus();return}
+ const oldToken=f&&conv.file?conv.file.token:null
+ const userMsg={role:'user',content,ts:Date.now()}
+ if(f)userMsg.file={token:f.token,name:f.name}
+ conv.messages.push(userMsg)
+ conv.updatedAt=Date.now()
+ if(f){
+  if(oldToken&&oldToken!==f.token)releaseToken(oldToken)
+  conv.file={token:f.token,name:f.name}
+  pendingFile=null;renderComposerFile()
+ }
+ deriveTitle(conv)
+ els.box.value=''
+ const messages=buildRequestMessages(conv)
+ const token=conv.file?.token
+ saveStore();renderActive()
+ appendPending(token?'正在分析模型…':'正在等待回复…')
+ busy=true;syncControls()
+ const headers={'Content-Type':'application/json','X-Profile':db.active}
+ if(token)headers['X-Step-Token']=token
+ let replyText='',ok=false
+ try{
+  const r=await fetch('/chat',{method:'POST',headers,body:JSON.stringify(messages)})
+  replyText=await r.text();ok=r.ok
+ }catch(e){replyText='连接中断，请确认启动窗口仍在运行。';ok=false}
+ const exists=store.conversations.includes(conv)
+ if(exists){
+  if(ok)conv.messages.push({role:'assistant',content:replyText||'模型未返回文字，请重试。',ts:Date.now()})
+  else{
+   conv.messages.push({role:'assistant',content:replyText||'请求失败，请重试。',ts:Date.now(),error:true})
+   if(replyText.includes('文件选择已失效')||replyText.includes('原文件已变化'))conv.file=null
+  }
+  conv.updatedAt=Date.now();saveStore();renderConversationList()
+ }
+ busy=false;syncControls()
+ if(exists&&activeConv()===conv){renderActive();els.box.focus()}
+}
+window.addEventListener('pagehide',e=>{if(!e.persisted&&pendingFile)releaseToken(pendingFile.token)})
+loadStore();renderComposerFile();renderActive();syncControls()
+loadModels().then(()=>syncControls()).catch(()=>{
+ picker.replaceChildren(new Option('模型加载失败'))
+ els.status.className='side-status failed'
+ els.status.textContent='配置读取失败，请检查本地配置文件'
+ syncControls()
+})
 </script></html>
